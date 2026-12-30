@@ -203,6 +203,6 @@ This project is licensed under the **MIT License**. See the `LICENSE` file for d
 
 <div align="center">
 
-Built with ❤️ for a superior AI chat experience.
+Built with shayan for a superior AI chat experience.
 
 </div>

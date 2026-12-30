@@ -251,7 +251,7 @@ git push origin feature/AmazingFeature
 
 <div align="center">
 
-ساخته شده با ❤️ و افتخار برای تجربه برتر تعامل با هوش مصنوعی.
+ساخته شده با shayan و افتخار برای تجربه برتر تعامل با هوش مصنوعی.
 
 </div>
 
