@@ -6,6 +6,7 @@ import { MessageBubble } from "./MessageBubble";
 import { ChatHero } from "./ChatHero";
 import { useChatStore } from "@/features/chat/chatStore";
 import { useTranslation } from "react-i18next";
+import { Cpu } from "iconsax-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -41,11 +42,7 @@ export function ChatWindow({ messages }: ChatWindowProps) {
           <div className="message-row assistant-row typing-row">
             <div className="message-avatar">
               <div className="avatar-ai avatar-pulse">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
+                <Cpu size="18" color="currentColor" variant="Bold" />
               </div>
             </div>
             <div className="typing-indicator-container">

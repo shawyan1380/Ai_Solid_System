@@ -29,8 +29,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       >
         <div
           style={{
-            maxWidth: "480px",
-            padding: "32px",
+            maxWidth: "500px",
+            width: "90%",
+            padding: "36px 28px",
             background: "#121216",
             border: "1px solid rgba(255, 255, 255, 0.1)",
             borderRadius: "20px",
@@ -55,12 +56,18 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             ⚠️
           </div>
 
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "10px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "4px" }}>
             خطای غیرمنتظره سیستمی
           </h2>
+          <div style={{ fontSize: "14px", color: "#a1a1aa", marginBottom: "16px", fontWeight: "500" }}>
+            Unexpected System Error
+          </div>
 
-          <p style={{ fontSize: "14px", color: "#94a3b8", lineHeight: 1.6, marginBottom: "24px" }}>
+          <p style={{ fontSize: "13px", color: "#94a3b8", lineHeight: 1.6, marginBottom: "8px" }}>
             سامانه با خطای بارگذاری مواجه شد. برای بازسازی وضعیت روی تلاش مجدد کلیک کنید.
+          </p>
+          <p style={{ fontSize: "12px", color: "#71717a", lineHeight: 1.5, marginBottom: "26px" }}>
+            The application encountered a critical runtime error. Click below to retry.
           </p>
 
           <button
@@ -77,7 +84,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               cursor: "pointer",
             }}
           >
-            تلاش مجدد
+            تلاش مجدد / Try Again
           </button>
         </div>
       </body>

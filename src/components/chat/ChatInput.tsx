@@ -15,6 +15,7 @@ import {
   DocumentText,
   CloseCircle,
   DocumentDownload,
+  Eye,
 } from "iconsax-react";
 
 
@@ -101,7 +102,7 @@ export function ChatInput() {
     };
 
     addMessage(message);
-    const queryPrompt = trimmed || (attachedFile ? "تحلیل و بررسی تصویر پیوست‌شده" : "");
+    const queryPrompt = trimmed || (attachedFile ? (isFa ? "تحلیل و بررسی تصویر پیوست‌شده" : "Analyze attached image") : "");
     setInputVal("");
     setAttachedFile(null);
     if (textareaRef.current) {
@@ -235,7 +236,7 @@ export function ChatInput() {
           if (mediaStreamRef.current) {
             setInputVal((prev) =>
               prev
-                ? `${prev} یک توضیح جامع پیرامون مدل‌های زبانی ارائه کن`
+                ? `${prev} ${isFa ? "یک توضیح جامع پیرامون مدل‌های زبانی ارائه کن" : "Explain how large language models work in detail."}`
                 : isFa
                 ? "یک توضیح جامع پیرامون مدل‌های زبانی ارائه کن"
                 : "Explain how large language models work in detail."
@@ -257,7 +258,7 @@ export function ChatInput() {
         setIsRecording(false);
         setInputVal((prev) =>
           prev
-            ? `${prev} نحوه اتصال به مدل هوش مصنوعی`
+            ? `${prev} ${isFa ? "نحوه اتصال به مدل هوش مصنوعی" : "How to connect with AI model"}`
             : isFa
             ? "نحوه اتصال به مدل هوش مصنوعی"
             : "How to connect with AI model"
@@ -322,12 +323,7 @@ export function ChatInput() {
                 className="image-preview-thumb"
               />
               <div className="image-thumb-hover-overlay">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  <line x1="11" y1="8" x2="11" y2="14" />
-                  <line x1="8" y1="11" x2="14" y2="11" />
-                </svg>
+                <Eye size="18" color="#ffffff" variant="Bold" />
               </div>
             </div>
 
@@ -538,7 +534,7 @@ export function ChatInput() {
             </button>
             <img
               src={lightboxPreviewUrl}
-              alt="پیش‌نمایش تصویر"
+              alt={isFa ? "پیش‌نمایش تصویر" : "Image preview"}
               className="lightbox-image"
             />
             <div className="lightbox-footer">

@@ -7,6 +7,25 @@ import { useChatStore } from "@/features/chat/chatStore";
 import { useModelsStore, ModelConfig } from "@/features/models/modelsStore";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AppSelect } from "@/components/common/Select";
+import {
+  TickCircle,
+  Sun1,
+  Moon,
+  Messages1,
+  StatusUp,
+  Cpu,
+  People,
+  WalletMoney,
+  Setting2,
+  DocumentCode,
+  Add,
+  Refresh,
+  Play,
+  Trash,
+  SearchNormal1,
+  Save2,
+  CloseCircle,
+} from "iconsax-react";
 
 interface UserItem {
   id: string;
@@ -370,7 +389,7 @@ export default function AdminDashboardPage() {
       {/* Top Notification Toast */}
       {toastMessage && (
         <div className="admin-floating-toast">
-          <span>✓</span>
+          <TickCircle size="18" color="#10b981" variant="Bold" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -408,26 +427,14 @@ export default function AdminDashboardPage() {
             title={theme === "dark" ? t("common:themeLight") : t("common:themeDark")}
           >
             {theme === "dark" ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-              </svg>
+              <Sun1 size="18" variant="Bold" />
             ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
+              <Moon size="18" variant="Bold" />
             )}
           </button>
 
           <Link href="/chat" className="back-to-chat-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <Messages1 size="18" variant="Bold" />
             <span>{t("common:admin.backToChat")}</span>
           </Link>
         </div>
@@ -442,11 +449,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "analytics" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("analytics")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="20" x2="18" y2="10" />
-              <line x1="12" y1="20" x2="12" y2="4" />
-              <line x1="6" y1="20" x2="6" y2="14" />
-            </svg>
+            <StatusUp size="18" variant="Bulk" />
             <span>{t("common:admin.tabAnalytics")}</span>
           </button>
 
@@ -455,11 +458,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "models" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("models")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
+            <Cpu size="18" variant="Bulk" />
             <span>{t("common:admin.tabModels")}</span>
             <span className="tab-pill">{models.filter((m) => m.enabled).length}</span>
           </button>
@@ -469,12 +468,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "users" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("users")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
+            <People size="18" variant="Bulk" />
             <span>{t("common:admin.tabUsers")}</span>
             <span className="tab-pill">{users.length}</span>
           </button>
@@ -484,10 +478,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "finance" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("finance")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-              <line x1="1" y1="10" x2="23" y2="10" />
-            </svg>
+            <WalletMoney size="18" variant="Bulk" />
             <span>{t("common:admin.tabFinance")}</span>
           </button>
 
@@ -496,10 +487,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "settings" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("settings")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
+            <Setting2 size="18" variant="Bulk" />
             <span>{t("common:admin.tabSettings")}</span>
           </button>
 
@@ -508,10 +496,7 @@ export default function AdminDashboardPage() {
             className={`admin-tab-btn ${activeTab === "logs" ? "tab-active" : ""}`}
             onClick={() => setActiveTab("logs")}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="4 17 10 11 4 5" />
-              <line x1="12" y1="19" x2="20" y2="19" />
-            </svg>
+            <DocumentCode size="18" variant="Bulk" />
             <span>{t("common:admin.tabLogs")}</span>
             <span className="live-dot-pulse"></span>
           </button>
@@ -693,10 +678,7 @@ export default function AdminDashboardPage() {
                   onClick={handleResetModels}
                   title="بازنشانی تمام مدل‌ها به تنظیمات پیش‌فرض کارخانه"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="1 4 1 10 7 10" />
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                  </svg>
+                  <Refresh size="15" variant="Bold" />
                   <span>{isFa ? "تنظیمات کارخانه" : "Reset Defaults"}</span>
                 </button>
                 <button
@@ -704,10 +686,7 @@ export default function AdminDashboardPage() {
                   className="primary-accent-btn"
                   onClick={() => setShowAddModelModal(true)}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
+                  <Add size="18" variant="Bold" />
                   <span>{t("common:admin.addNewModel")}</span>
                 </button>
               </div>
@@ -905,11 +884,7 @@ export default function AdminDashboardPage() {
                       className="save-config-btn"
                       onClick={handleSaveModelConfig}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                        <polyline points="17 21 17 13 7 13 7 21" />
-                        <polyline points="7 3 7 8 15 8" />
-                      </svg>
+                      <Save2 size="16" variant="Bold" />
                       <span>{t("common:admin.saveConfig")}</span>
                     </button>
 
@@ -921,9 +896,7 @@ export default function AdminDashboardPage() {
                         setTestResult(null);
                       }}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polygon points="5 3 19 12 5 21 5 3" />
-                      </svg>
+                      <Play size="16" variant="Bold" />
                       <span>{t("common:admin.testPrompt")}</span>
                     </button>
 
@@ -932,12 +905,9 @@ export default function AdminDashboardPage() {
                       className="table-action-btn"
                       style={{ color: "#ef4444", borderColor: "rgba(239, 68, 68, 0.3)" }}
                       onClick={() => handleDeleteModel(editingModel.id, editingModel.name)}
-                      title="حذف این مدل از سیستم"
+                      title={isFa ? "حذف این مدل از سیستم" : "Delete this model"}
                     >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                      </svg>
+                      <Trash size="15" variant="Bold" />
                       <span>{isFa ? "حذف مدل" : "Delete"}</span>
                     </button>
                   </div>
@@ -959,10 +929,7 @@ export default function AdminDashboardPage() {
               <div className="users-filter-bar">
                 <div className="search-box-wrap">
                   <span className="search-box-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
+                    <SearchNormal1 size="16" variant="Linear" />
                   </span>
                   <input
                     type="text"
@@ -1711,7 +1678,11 @@ export default function AdminDashboardPage() {
                     className="action-link-btn"
                     style={{ fontSize: "0.72rem", padding: "2px 8px" }}
                     onClick={() =>
-                      setTestPromptInput("یک تابع اتصال به درگاه پرداخت شاپرک یا زرین‌پال به زبان تایپ‌اسکریپت بنویس.")
+                      setTestPromptInput(
+                        isFa
+                          ? "یک تابع اتصال به درگاه پرداخت شاپرک یا زرین‌پال به زبان تایپ‌اسکریپت بنویس."
+                          : "Write a TypeScript function to handle online payment webhook callbacks."
+                      )
                     }
                   >
                     {isFa ? "کدنویسی" : "Code"}
@@ -1721,7 +1692,11 @@ export default function AdminDashboardPage() {
                     className="action-link-btn"
                     style={{ fontSize: "0.72rem", padding: "2px 8px" }}
                     onClick={() =>
-                      setTestPromptInput("۳ ایده پول‌ساز بر پایه هوش مصنوعی مناسب بازار استارتاپی ایران پیشنهاد بده.")
+                      setTestPromptInput(
+                        isFa
+                          ? "۳ ایده پول‌ساز بر پایه هوش مصنوعی مناسب بازار استارتاپی ایران پیشنهاد بده."
+                          : "Suggest 3 profitable AI-powered SaaS startup ideas with market analysis."
+                      )
                     }
                   >
                     {isFa ? "استارتاپ" : "Startup"}
@@ -1731,7 +1706,11 @@ export default function AdminDashboardPage() {
                     className="action-link-btn"
                     style={{ fontSize: "0.72rem", padding: "2px 8px" }}
                     onClick={() =>
-                      setTestPromptInput("یک متن نامه رسمی جهت درخواست تسهیلات شرکت‌های دانش‌بنیان بنویس.")
+                      setTestPromptInput(
+                        isFa
+                          ? "یک متن نامه رسمی جهت درخواست تسهیلات شرکت‌های دانش‌بنیان بنویس."
+                          : "Write a formal business grant request proposal letter."
+                      )
                     }
                   >
                     {isFa ? "اداری" : "Formal"}
@@ -1763,9 +1742,7 @@ export default function AdminDashboardPage() {
                   </>
                 ) : (
                   <>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polygon points="5 3 19 12 5 21 5 3" />
-                    </svg>
+                    <Play size="18" variant="Bold" />
                     <span>{isFa ? "اجرای ارزیابی استنتاج (Run Test)" : "Execute Test Inference"}</span>
                   </>
                 )}

@@ -11,16 +11,152 @@ export function generateSmartAiReply(
   temperature: number = 0.7
 ): string {
   const p = prompt.trim().toLowerCase();
-  const isPersian = lang === "fa" || /[\u0600-\u06FF]/.test(prompt);
+  const isPersian = (lang || "fa").startsWith("fa") || /[\u0600-\u06FF]/.test(prompt);
 
-  // هدر مشخص‌کننده مدل فعال به همراه پارامترهای پیکربندی‌شده
-  const tempTag = temperature > 0.8 ? "خلاقانه" : temperature < 0.4 ? "دقیق و فنی" : "متعادل";
-  let modelBadge = `> 🧠 **پاسخ تحلیل‌شده توسط ${model}** (دماسنج: ${temperature} | تنظیمات: ${tempTag}):\n`;
+  // Model header badge with dynamic localization
+  const tempTag = isPersian
+    ? (temperature > 0.8 ? "خلاقانه" : temperature < 0.4 ? "دقیق و فنی" : "متعادل")
+    : (temperature > 0.8 ? "Creative" : temperature < 0.4 ? "Precise & Technical" : "Balanced");
+
+  let modelBadge = isPersian
+    ? `> 🧠 **پاسخ تحلیل‌شده توسط ${model}** (دماسنج: ${temperature} | تنظیمات: ${tempTag}):\n`
+    : `> 🧠 **Inference by ${model}** (Temperature: ${temperature} | Mode: ${tempTag}):\n`;
+
   if (systemPrompt && systemPrompt.length > 0 && !systemPrompt.startsWith("شما درنا")) {
-    modelBadge += `> ⚙️ *پرامپت سیستمی فعال*: "${systemPrompt.slice(0, 80)}${systemPrompt.length > 80 ? "..." : ""}"\n\n`;
+    modelBadge += isPersian
+      ? `> ⚙️ *پرامپت سیستمی فعال*: "${systemPrompt.slice(0, 80)}${systemPrompt.length > 80 ? "..." : ""}"\n\n`
+      : `> ⚙️ *Active System Prompt*: "${systemPrompt.slice(0, 80)}${systemPrompt.length > 80 ? "..." : ""}"\n\n`;
   } else {
     modelBadge += "\n";
   }
+
+  // --- ENGLISH RESPONSE BRANCH ---
+  if (!isPersian) {
+    if (p.includes("model") || p.includes("who are you") || p.includes("llm") || p.includes("architecture")) {
+      return `${modelBadge}Hello! I am operating based on the **${model}** architecture as an advanced bilingual AI assistant in this application.
+${systemPrompt ? `\n> **Active System Prompt**: ${systemPrompt}\n` : ""}
+### System Architecture & Model Pipeline:
+1. **Model Stack:**
+   - Powered by modern LLM fine-tuning methodologies (e.g. Llama 3, Mistral, and DeepSeek backbones) optimized for Persian and English reasoning.
+2. **Frontend & Reactive Streaming:**
+   - Built on **Next.js 14 App Router** and **TypeScript** with high-throughput state handling via **Zustand** and real-time streaming capability.
+3. **Inference Endpoints:**
+   - Easily connectable to local or cloud-hosted vLLM, Ollama, or OpenAI-compatible endpoints.
+
+You can customize inference parameters (temperature, system prompt) from the Settings modal or the Admin Panel at any time!`;
+    }
+
+    if (p.includes("image") || p.includes("photo") || p.includes("render") || p.includes("sphere") || p.includes("visual") || p.includes("attachment")) {
+      return `${modelBadge}Here is an in-depth breakdown and response for your image generation / vision query:
+
+### 1. Vision & Multimodal Capabilities
+- **High-Fidelity Rendering:** The pipeline supports detailed prompt expansion, spatial lighting setups, and camera lens optics.
+- **Interactive Lightbox:** Clicking on any generated or uploaded image in the chat opens an immersive full-screen lightbox with smooth zoom controls.
+- **Clipboard & File Drag-and-Drop:** Paste images directly via \`Ctrl + V\` or attach them using the paperclip button in the chat input.
+
+Would you like me to refine the visual prompt parameters (e.g., volumetric lighting, 8K ray-tracing, Octane render) for higher photographic realism?`;
+    }
+
+    if (p.includes("automation") || p.includes("schedule") || p.includes("task") || p.includes("reminder") || p.includes("workflow")) {
+      return `${modelBadge}Here is a structured automated workflow and task scheduling blueprint designed for your requirements:
+
+### Automated Task & Scheduling System:
+1. **Weekly Automated Cadence:**
+   - **Monday 09:00 AM:** High-priority sprint goal alignment and automated backlog triage.
+   - **Daily 17:30 PM:** Standup digest, pull request reviews notification, and pending task rollover.
+   - **Friday 16:00 PM:** Weekly retrospective summary and automated weekend system backups.
+
+2. **Integration Architecture:**
+   - **Triggers:** Webhooks from GitHub / GitLab, calendar API events, or recurring cron jobs.
+   - **Notification Channels:** Slack / Discord bot webhooks or SMS gateways.
+   - **Persistent Queue:** Distributed task queue (e.g. Redis BullMQ) to ensure fault tolerance.
+
+Let me know if you would like me to output the complete TypeScript automation script or cron configuration!`;
+    }
+
+    if (p.includes("translate") || p.includes("language") || p.includes("multi") || p.includes("persian") || p.includes("french")) {
+      return `${modelBadge}Here is a professional corporate welcome message localized across Persian, English, and French:
+
+---
+
+### 🇮🇷 Persian (فارسی):
+> با کمال افتخار به سامانه هوشمند ما خوش آمدید. هدف ما ارائه راهکارهای نوین، پیشرفته و با بالاترین استانداردهای امنیتی برای ارتقای کسب‌وکار شماست.
+
+### 🇬🇧 English:
+> It is our distinct pleasure to welcome you to our intelligent platform. We are dedicated to delivering innovative, secure, and cutting-edge solutions to accelerate your business.
+
+### 🇫🇷 French (Français):
+> C'est un réel plaisir de vous accueillir sur notre plateforme intelligente. Nous nous engageons à fournir des solutions innovantes, sécurisées et de pointe pour développer votre entreprise.
+
+---
+
+Feel free to request additional languages, stylistic adjustments (casual vs. executive), or industry-specific terminology!`;
+    }
+
+    if (p.includes("code") || p.includes("payment") || p.includes("api") || p.includes("typescript") || p.includes("next")) {
+      return `${modelBadge}Here is a production-ready, clean TypeScript implementation for handling payment webhooks with cryptographic signature verification in **Next.js 14 Route Handlers**:
+
+\`\`\`typescript
+// app/api/payment/webhook/route.ts
+import { NextResponse } from "next/server";
+import crypto from "crypto";
+
+interface WebhookPayload {
+  transactionId: string;
+  amount: number;
+  status: "PAID" | "FAILED";
+  timestamp: string;
+}
+
+export async function POST(req: Request) {
+  try {
+    const rawBody = await req.text();
+    const signature = req.headers.get("x-signature");
+    const secret = process.env.PAYMENT_WEBHOOK_SECRET || "default_secret";
+
+    // 1. Verify HMAC-SHA256 signature
+    const computedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(rawBody)
+      .digest("hex");
+
+    if (signature !== computedSignature) {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
+
+    // 2. Parse and process payload safely
+    const payload: WebhookPayload = JSON.parse(rawBody);
+    if (payload.status === "PAID") {
+      // TODO: Credit user account tokens in DB
+      console.log(\`Transaction \${payload.transactionId} confirmed for amount \${payload.amount}\`);
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (err) {
+    console.error("Webhook processing error:", err);
+    return NextResponse.json({ error: "Webhook failure" }, { status: 500 });
+  }
+}
+\`\`\`
+
+### Key Architectural Guidelines:
+1. **Raw Body Verification:** Always compute signature against the raw unparsed request text to prevent whitespace mismatch.
+2. **Idempotency:** Track processed \`transactionId\` keys in your database/cache to prevent duplicate token credits.`;
+    }
+
+    // Default English response
+    return `${modelBadge}Thank you for your message!
+
+Regarding **"${prompt}"**, here are key highlights:
+
+- **Bilingual & Multilingual Intelligence:** Fluent in both English and Persian with automatic script and context detection.
+- **Model Engine (${model}):** Tuned for analytical accuracy, code synthesis, and structured conversational depth.
+- **Enterprise Capabilities:** Configurable temperature, real-time web grounding (RAG), and customizable system prompts.
+
+Please let me know if you would like code examples, architectural breakdowns, or further assistance!`;
+  }
+
+  // --- PERSIAN RESPONSE BRANCH ---
 
   // ۱. سوالات مربوط به خود مدل و معماری
   if (p.includes("مدل") || p.includes("کیستی") || p.includes("چجوری پیاده") || p.includes("llm") || p.includes("معماری")) {

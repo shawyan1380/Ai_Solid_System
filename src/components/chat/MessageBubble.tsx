@@ -40,7 +40,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
 
   const handleToggleSpeech = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      alert("قابلیت پخش صدا در مرورگر شما پشتیبانی نمی‌شود.");
+      alert(isFa ? "قابلیت پخش صدا در مرورگر شما پشتیبانی نمی‌شود." : "Text-to-Speech is not supported in your browser.");
       return;
     }
 
@@ -52,12 +52,12 @@ export function MessageBubble({ message }: MessageBubbleProps) {
 
     // Clean markdown before speaking
     const cleanText = message.text
-      .replace(/```[\s\S]*?```/g, "کد برنامه‌نویسی")
+      .replace(/```[\s\S]*?```/g, isFa ? "کد برنامه‌نویسی" : "Code snippet")
       .replace(/[*#>`_-]/g, "")
       .trim();
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = "fa-IR";
+    utterance.lang = isFa ? "fa-IR" : "en-US";
     utterance.rate = 0.95;
 
     // Check available voices for Persian or Arabic/English
@@ -232,9 +232,11 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             <div className="rag-sources-header">
               <div className="rag-sources-title">
                 <Global size="15" color="#818cf8" variant="Linear" />
-                <span>منابع زنده بازیابی‌شده از وب (Web Search RAG):</span>
+                <span>{isFa ? "منابع زنده بازیابی‌شده از وب (Web Search RAG):" : "Live Web Sources (Web Search RAG):"}</span>
               </div>
-              <span className="rag-sources-count">{message.webSources.length} منبع</span>
+              <span className="rag-sources-count">
+                {isFa ? `${message.webSources.length} منبع` : `${message.webSources.length} sources`}
+              </span>
             </div>
             <div className="rag-sources-grid">
               {message.webSources.map((src, sIdx) => (
@@ -248,7 +250,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
                 >
                   <span className="rag-source-icon">🌐</span>
                   <div className="rag-source-info">
-                    <span className="rag-source-name">{src.source || "وب"}</span>
+                    <span className="rag-source-name">{src.source || (isFa ? "وب" : "Web")}</span>
                     <span className="rag-source-item-title">{src.title}</span>
                   </div>
                 </a>
@@ -265,17 +267,17 @@ export function MessageBubble({ message }: MessageBubbleProps) {
               onClick={() =>
                 setLightboxUrl(message.imageUrl || message.attachment?.url || null)
               }
-              title="کلیک برای بزرگنمایی تصویر"
+              title={isFa ? "کلیک برای بزرگنمایی تصویر" : "Click to enlarge image"}
             >
               <img
                 src={message.imageUrl || message.attachment?.url}
-                alt={message.attachment?.name || "تصویر ارسالی"}
+                alt={message.attachment?.name || (isFa ? "تصویر ارسالی" : "Attached Image")}
                 className="message-attached-img"
                 loading="lazy"
               />
               <div className="image-zoom-overlay">
                 <SearchZoomIn size="18" color="#ffffff" variant="Linear" />
-                <span>مشاهده تصویر</span>
+                <span>{isFa ? "مشاهده تصویر" : "View Image"}</span>
               </div>
             </div>
             {message.attachment?.name && (
@@ -313,18 +315,18 @@ export function MessageBubble({ message }: MessageBubbleProps) {
               type="button"
               className={`action-btn ${isSpeaking ? "active-speech" : ""}`}
               onClick={handleToggleSpeech}
-              title={isSpeaking ? "توقف پخش صوتی" : "پخش صوتی پیام (Text-to-Speech)"}
+              title={isSpeaking ? (isFa ? "توقف پخش صوتی" : "Stop Speech") : (isFa ? "پخش صوتی پیام (Text-to-Speech)" : "Read Aloud (Text-to-Speech)")}
             >
               {isSpeaking ? (
                 <>
                   <span className="speaking-wave-dot"></span>
                   <Pause size="14" color="currentColor" variant="Bold" />
-                  <span>توقف</span>
+                  <span>{isFa ? "توقف" : "Stop"}</span>
                 </>
               ) : (
                 <>
                   <VolumeHigh size="14" color="currentColor" variant="Linear" />
-                  <span>صدا</span>
+                  <span>{isFa ? "صدا" : "Voice"}</span>
                 </>
               )}
             </button>
@@ -375,18 +377,18 @@ export function MessageBubble({ message }: MessageBubbleProps) {
               type="button"
               className="lightbox-close-btn"
               onClick={() => setLightboxUrl(null)}
-              title="بستن"
+              title={isFa ? "بستن" : "Close"}
             >
               <CloseCircle size="22" color="#e2e8f0" variant="Linear" />
             </button>
             <img
               src={lightboxUrl}
-              alt="پیش‌نمایش تصویر"
+              alt={isFa ? "پیش‌نمایش تصویر" : "Image preview"}
               className="lightbox-image"
             />
             <div className="lightbox-footer">
               <span className="lightbox-filename">
-                {message.attachment?.name || "تصویر پیوست"}
+                {message.attachment?.name || (isFa ? "تصویر پیوست" : "Attached Image")}
               </span>
               <a
                 href={lightboxUrl}
@@ -394,7 +396,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
                 className="lightbox-download-btn"
               >
                 <DocumentDownload size="16" color="currentColor" variant="Linear" />
-                <span>دانلود تصویر</span>
+                <span>{isFa ? "دانلود تصویر" : "Download Image"}</span>
               </a>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useId } from "react";
+import { useTranslation } from "react-i18next";
 import ReactSelect, {
   Props as ReactSelectProps,
   StylesConfig,
@@ -32,7 +33,7 @@ export function AppSelect<
   options,
   value,
   onChange,
-  placeholder = "انتخاب کنید...",
+  placeholder,
   isRtl,
   isClearable = false,
   isSearchable = true,
@@ -41,6 +42,11 @@ export function AppSelect<
   instanceId,
   ...rest
 }: CustomSelectProps<Option, IsMulti>) {
+  const { i18n } = useTranslation();
+  const isFa = (i18n?.language || "fa").startsWith("fa");
+  const effectiveRtl = isRtl !== undefined ? isRtl : isFa;
+  const effectivePlaceholder = placeholder !== undefined ? placeholder : (isFa ? "انتخاب کنید..." : "Select...");
+
   const [mounted, setMounted] = useState(false);
   const defaultId = useId();
 
@@ -62,7 +68,7 @@ export function AppSelect<
         : "none",
       transition: "all 0.18s ease",
       cursor: "pointer",
-      direction: isRtl ?? true ? "rtl" : "ltr",
+      direction: effectiveRtl ? "rtl" : "ltr",
       "&:hover": {
         borderColor: state.isFocused
           ? "var(--border-focus, rgba(255, 255, 255, 0.35))"
@@ -80,7 +86,7 @@ export function AppSelect<
       zIndex: 99999,
       overflow: "hidden",
       marginTop: "5px",
-      direction: isRtl ?? true ? "rtl" : "ltr",
+      direction: effectiveRtl ? "rtl" : "ltr",
     }),
     menuList: (base) => ({
       ...base,
@@ -209,8 +215,8 @@ export function AppSelect<
       value={value}
       onChange={onChange}
       styles={customStyles}
-      placeholder={placeholder}
-      isRtl={isRtl ?? true}
+      placeholder={effectivePlaceholder}
+      isRtl={effectiveRtl}
       isClearable={isClearable}
       isSearchable={isSearchable}
       isDisabled={isDisabled}

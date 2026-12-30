@@ -3,13 +3,28 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/authStore";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import {
+  Cpu,
+  Danger,
+  TickCircle,
+  Mobile,
+  Sms,
+  Lock,
+  Crown,
+  User,
+  Key,
+} from "iconsax-react";
 
 type AuthMode = "login" | "register" | "forgot";
 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, i18n } = useTranslation();
+  const isFa = (i18n.language || "fa").startsWith("fa");
 
   const {
     loginWithOtp,
@@ -257,7 +272,7 @@ function LoginContent() {
     e.preventDefault();
     setErrorMessage(null);
     if (!phone || phone.length < 10) {
-      setErrorMessage("لطفاً شماره موبایل معتبر وارد کنید (مثال: 09123456789)");
+      setErrorMessage(isFa ? "لطفاً شماره موبایل معتبر وارد کنید (مثال: 09123456789)" : "Please enter a valid mobile number (e.g. 09123456789)");
       return;
     }
     setOtpStep("code");
@@ -270,7 +285,7 @@ function LoginContent() {
     setErrorMessage(null);
     const fullCode = otpDigits.join("");
     if (fullCode.length < 4) {
-      setErrorMessage("لطفاً کد تایید ۵ رقمی دریافتی را کامل وارد نمایید.");
+      setErrorMessage(isFa ? "لطفاً کد تایید ۵ رقمی دریافتی را کامل وارد نمایید." : "Please enter the full 5-digit verification code.");
       return;
     }
 
@@ -278,7 +293,7 @@ function LoginContent() {
     if (ok) {
       router.push(redirectPath);
     } else {
-      setErrorMessage("کد تایید اشتباه است یا منقضی شده است.");
+      setErrorMessage(isFa ? "کد تایید اشتباه است یا منقضی شده است." : "Verification code is incorrect or has expired.");
     }
   };
 
@@ -286,11 +301,11 @@ function LoginContent() {
     e.preventDefault();
     setErrorMessage(null);
     if (!emailOrUser) {
-      setErrorMessage("لطفاً ایمیل یا نام کاربری خود را وارد کنید.");
+      setErrorMessage(isFa ? "لطفاً ایمیل یا نام کاربری خود را وارد کنید." : "Please enter your email or username.");
       return;
     }
     if (!password) {
-      setErrorMessage("لطفاً کلمه عبور را وارد کنید.");
+      setErrorMessage(isFa ? "لطفاً کلمه عبور را وارد کنید." : "Please enter your password.");
       return;
     }
 
@@ -298,8 +313,28 @@ function LoginContent() {
     if (ok) {
       router.push(redirectPath);
     } else {
-      setErrorMessage("اطلاعات کاربری یا رمز عبور نامعتبر است.");
+      setErrorMessage(isFa ? "اطلاعات کاربری یا رمز عبور نامعتبر است." : "Invalid credentials or password.");
     }
+  };
+
+  // Localize backend messages from auth store
+  const localizeAuthMsg = (msg: string | undefined, defaultFa: string, defaultEn: string) => {
+    if (!msg) return isFa ? defaultFa : defaultEn;
+    if (isFa) return msg;
+    if (msg.includes("معتبر وارد نمایید")) return "Please enter a valid full name.";
+    if (msg.includes("حداقل یک راه ارتباطی")) return "Please enter at least one contact method (phone or email).";
+    if (msg.includes("حداقل شامل ۶ کاراکتر")) return "Password must be at least 6 characters.";
+    if (msg.includes("شماره موبایل قبلاً")) return "This phone number is already registered.";
+    if (msg.includes("آدرس ایمیل قبلاً")) return "This email is already registered.";
+    if (msg.includes("کد بازیابی با موفقیت به")) {
+      const target = msg.replace("کد بازیابی با موفقیت به ", "").replace(" ارسال شد.", "");
+      return `Recovery code was successfully sent to ${target}.`;
+    }
+    if (msg.includes("کد بازیابی به")) {
+      return msg.replace("کد بازیابی به ", "Recovery code sent to ").replace("ارسال شد (کد آزمایشی: 12345).", "(demo code: 12345).");
+    }
+    if (msg.includes("کد تایید وارد شده نامعتبر است")) return "The verification code entered is invalid.";
+    return msg;
   };
 
   // Handle Registration
@@ -309,23 +344,23 @@ function LoginContent() {
     setSuccessMessage(null);
 
     if (!regName.trim()) {
-      setErrorMessage("لطفاً نام و نام خانوادگی خود را وارد کنید.");
+      setErrorMessage(isFa ? "لطفاً نام و نام خانوادگی خود را وارد کنید." : "Please enter your full name.");
       return;
     }
     if (!regPhone && !regEmail) {
-      setErrorMessage("لطفاً شماره تلفن همراه یا آدرس ایمیل را وارد نمایید.");
+      setErrorMessage(isFa ? "لطفاً شماره تلفن همراه یا آدرس ایمیل را وارد نمایید." : "Please enter your phone number or email.");
       return;
     }
     if (!regPassword || regPassword.length < 6) {
-      setErrorMessage("رمز عبور باید حداقل ۶ رقم یا کاراکتر باشد.");
+      setErrorMessage(isFa ? "رمز عبور باید حداقل ۶ رقم یا کاراکتر باشد." : "Password must be at least 6 characters.");
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setErrorMessage("رمز عبور و تکرار آن یکسان نیستند.");
+      setErrorMessage(isFa ? "رمز عبور و تکرار آن یکسان نیستند." : "Passwords do not match.");
       return;
     }
     if (!regTermsAccepted) {
-      setErrorMessage("پذیرش قوانین و مقررات الزامی است.");
+      setErrorMessage(isFa ? "پذیرش قوانین و مقررات الزامی است." : "You must agree to the Terms of Service.");
       return;
     }
 
@@ -337,12 +372,12 @@ function LoginContent() {
     });
 
     if (result.success) {
-      setSuccessMessage("حساب کاربری با موفقیت ساخته شد! در حال انتقال...");
+      setSuccessMessage(isFa ? "حساب کاربری با موفقیت ساخته شد! در حال انتقال..." : "Account created successfully! Redirecting...");
       setTimeout(() => {
         router.push(redirectPath);
       }, 1000);
     } else {
-      setErrorMessage(result.message || "خطا در ثبت نام. لطفاً مجدداً تلاش نمایید.");
+      setErrorMessage(localizeAuthMsg(result.message, "خطا در ثبت نام. لطفاً مجدداً تلاش نمایید.", "Registration failed. Please try again."));
     }
   };
 
@@ -353,16 +388,16 @@ function LoginContent() {
     setSuccessMessage(null);
 
     if (!forgotIdentifier.trim()) {
-      setErrorMessage("لطفاً شماره تلفن همراه یا آدرس ایمیل خود را وارد کنید.");
+      setErrorMessage(isFa ? "لطفاً شماره تلفن همراه یا آدرس ایمیل خود را وارد کنید." : "Please enter your phone number or email.");
       return;
     }
 
     const result = await sendPasswordResetOtp(forgotIdentifier.trim());
     if (result.success) {
-      setSuccessMessage(result.message || "کد تایید ۵ رقمی ارسال شد.");
+      setSuccessMessage(localizeAuthMsg(result.message, "کد تایید ۵ رقمی ارسال شد.", "5-digit recovery code sent."));
       setForgotStep("reset");
     } else {
-      setErrorMessage(result.message || "خطا در ارسال کد تایید.");
+      setErrorMessage(localizeAuthMsg(result.message, "خطا در ارسال کد تایید.", "Failed to send verification code."));
     }
   };
 
@@ -374,21 +409,21 @@ function LoginContent() {
 
     const code = forgotOtpDigits.join("");
     if (code.length < 4) {
-      setErrorMessage("لطفاً کد تایید ۵ رقمی را کامل وارد نمایید.");
+      setErrorMessage(isFa ? "لطفاً کد تایید ۵ رقمی را کامل وارد نمایید." : "Please enter the full 5-digit verification code.");
       return;
     }
     if (!newPassword || newPassword.length < 6) {
-      setErrorMessage("رمز عبور جدید باید حداقل ۶ کاراکتر باشد.");
+      setErrorMessage(isFa ? "رمز عبور جدید باید حداقل ۶ کاراکتر باشد." : "New password must be at least 6 characters.");
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setErrorMessage("رمز عبور جدید و تکرار آن با یکدیگر مطابقت ندارند.");
+      setErrorMessage(isFa ? "رمز عبور جدید و تکرار آن با یکدیگر مطابقت ندارند." : "New password and confirmation do not match.");
       return;
     }
 
     const result = await resetPassword(forgotIdentifier.trim(), code, newPassword);
     if (result.success) {
-      setSuccessMessage("رمز عبور شما با موفقیت تغییر یافت! اکنون می‌توانید وارد شوید.");
+      setSuccessMessage(isFa ? "رمز عبور شما با موفقیت تغییر یافت! اکنون می‌توانید وارد شوید." : "Password reset successfully! You may now sign in.");
       setTimeout(() => {
         setMode("login");
         setAuthMethod("password");
@@ -398,7 +433,7 @@ function LoginContent() {
         setSuccessMessage(null);
       }, 1600);
     } else {
-      setErrorMessage(result.message || "خطا در ثبت رمز عبور جدید.");
+      setErrorMessage(localizeAuthMsg(result.message, "خطا در ثبت رمز عبور جدید.", "Error setting new password."));
     }
   };
 
@@ -409,51 +444,45 @@ function LoginContent() {
   };
 
   return (
-    <div className="login-page-wrapper">
+    <div className="login-page-wrapper" dir={isFa ? "rtl" : "ltr"}>
       {/* Background Ambient Glow */}
       <div className="login-ambient-blob blob-1"></div>
       <div className="login-ambient-blob blob-2"></div>
 
       <div className="login-container-card">
+        {/* Top Language Switcher bar */}
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+          <LanguageSwitcher />
+        </div>
+
         {/* Brand header */}
         <div className="login-brand-area">
           <div className="login-brand-badge">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
+            <Cpu size="28" color="#818cf8" variant="Bold" />
           </div>
           <h1 className="login-title">
-            {mode === "login" && "ورود به سامانه هوش مصنوعی پارسی"}
-            {mode === "register" && "ثبت‌نام در سامانه هوش مصنوعی"}
-            {mode === "forgot" && "بازیابی کلمه عبور"}
+            {mode === "login" && (isFa ? "ورود به سامانه هوش مصنوعی پارسی" : "Sign in to AI Platform")}
+            {mode === "register" && (isFa ? "ثبت‌نام در سامانه هوش مصنوعی" : "Create your Account")}
+            {mode === "forgot" && (isFa ? "بازیابی کلمه عبور" : "Password Recovery")}
           </h1>
           <p className="login-subtitle">
-            {mode === "login" && "دسترسی امن به مدل‌های درنا، مارال، سینا و آوا"}
-            {mode === "register" && "شروع تجربه چت هوشمند با ۳۰۰K توکن هدیه اولیه"}
-            {mode === "forgot" && "بازنشانی امن رمز عبور با تایید هویت دو مرحله‌ای"}
+            {mode === "login" && (isFa ? "دسترسی امن به مدل‌های درنا، مارال، سینا و آوا" : "Secure access to Dorna, Maral, Sina & Ava models")}
+            {mode === "register" && (isFa ? "شروع تجربه چت هوشمند با ۳۰۰K توکن هدیه اولیه" : "Start chatting with 300K initial gift tokens")}
+            {mode === "forgot" && (isFa ? "بازنشانی امن رمز عبور با تایید هویت دو مرحله‌ای" : "Secure recovery with 2-step verification code")}
           </p>
         </div>
 
         {/* Global Success / Error Alerts */}
         {errorMessage && (
           <div className="login-error-alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+            <Danger size="18" color="#ef4444" variant="Bulk" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {successMessage && (
           <div className="login-success-alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
+            <TickCircle size="18" color="#10b981" variant="Bold" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -473,7 +502,7 @@ function LoginContent() {
                   setErrorMessage(null);
                 }}
               >
-                ورود با پیامک (OTP)
+                {isFa ? "ورود با پیامک (OTP)" : "SMS Login (OTP)"}
               </button>
               <button
                 type="button"
@@ -483,7 +512,7 @@ function LoginContent() {
                   setErrorMessage(null);
                 }}
               >
-                ورود با رمز عبور
+                {isFa ? "ورود با رمز عبور" : "Password Login"}
               </button>
             </div>
 
@@ -493,9 +522,11 @@ function LoginContent() {
                 {otpStep === "phone" ? (
                   <form onSubmit={handleSendOtp} className="login-form">
                     <div className="login-input-group">
-                      <label htmlFor="phone-input">شماره تلفن همراه:</label>
+                      <label htmlFor="phone-input">{isFa ? "شماره تلفن همراه:" : "Mobile Number:"}</label>
                       <div className="input-with-icon">
-                        <span className="input-icon">📱</span>
+                        <span className="input-icon">
+                          <Mobile size="18" color="#94a3b8" variant="Bulk" />
+                        </span>
                         <input
                           id="phone-input"
                           type="tel"
@@ -506,24 +537,34 @@ function LoginContent() {
                           autoFocus
                         />
                       </div>
-                      <small className="input-tip">کد تایید ۵ رقمی به این شماره ارسال خواهد شد.</small>
+                      <small className="input-tip">
+                        {isFa
+                          ? "کد تایید ۵ رقمی به این شماره ارسال خواهد شد."
+                          : "A 5-digit verification code will be sent to this number."}
+                      </small>
                     </div>
 
                     <button type="submit" className="login-submit-btn" disabled={isLoading}>
-                      {isLoading ? "در حال ارسال پیامک..." : "دریافت کد تایید یکبار مصرف"}
+                      {isLoading
+                        ? isFa
+                          ? "در حال ارسال پیامک..."
+                          : "Sending SMS..."
+                        : isFa
+                        ? "دریافت کد تایید یکبار مصرف"
+                        : "Send Verification Code"}
                     </button>
                   </form>
                 ) : (
                   <form onSubmit={handleVerifyOtp} className="login-form">
                     <div className="login-input-group">
                       <div className="otp-phone-header">
-                        <span>کد ارسال‌شده به {phone}</span>
+                        <span>{isFa ? `کد ارسال‌شده به ${phone}` : `Code sent to ${phone}`}</span>
                         <button
                           type="button"
                           className="edit-phone-btn"
                           onClick={() => setOtpStep("phone")}
                         >
-                          ویرایش شماره
+                          {isFa ? "ویرایش شماره" : "Edit Number"}
                         </button>
                       </div>
                       <div className="otp-boxes-wrapper" dir="ltr" onPaste={handlePasteOtp}>
@@ -542,7 +583,7 @@ function LoginContent() {
                             onKeyDown={(e) => handleDigitKeyDown(idx, e)}
                             onFocus={(e) => e.target.select()}
                             className={`otp-digit-box ${digit ? "filled" : ""}`}
-                            aria-label={`کد تایید رقم ${idx + 1}`}
+                            aria-label={`OTP Digit ${idx + 1}`}
                           />
                         ))}
                       </div>
@@ -556,18 +597,26 @@ function LoginContent() {
                               setCanResend(false);
                             }}
                           >
-                            ارسال مجدد کد پیامکی
+                            {isFa ? "ارسال مجدد کد پیامکی" : "Resend Verification Code"}
                           </button>
                         ) : (
                           <span className="resend-timer-text">
-                            ارسال مجدد تا {timer} ثانیه دیگر
+                            {isFa
+                              ? `ارسال مجدد تا ${timer} ثانیه دیگر`
+                              : `Resend available in ${timer}s`}
                           </span>
                         )}
                       </div>
                     </div>
 
                     <button type="submit" className="login-submit-btn" disabled={isLoading}>
-                      {isLoading ? "در حال تایید..." : "ورود به حساب کاربری"}
+                      {isLoading
+                        ? isFa
+                          ? "در حال تایید..."
+                          : "Verifying..."
+                        : isFa
+                        ? "ورود به حساب کاربری"
+                        : "Verify & Sign In"}
                     </button>
                   </form>
                 )}
@@ -578,12 +627,14 @@ function LoginContent() {
             {authMethod === "password" && (
               <form onSubmit={handlePasswordLogin} className="login-form">
                 <div className="login-input-group">
-                  <label>ایمیل یا شماره همراه:</label>
+                  <label>{isFa ? "ایمیل یا شماره همراه:" : "Email or Phone Number:"}</label>
                   <div className="input-with-icon">
-                    <span className="input-icon">👤</span>
+                    <span className="input-icon">
+                      <Sms size="18" color="#94a3b8" variant="Bulk" />
+                    </span>
                     <input
                       type="text"
-                      placeholder="admin@chatai.ir یا 09123456789"
+                      placeholder={isFa ? "admin@chatai.ir یا 09123456789" : "admin@chatai.ir or 09123456789"}
                       value={emailOrUser}
                       onChange={(e) => setEmailOrUser(e.target.value)}
                       className="login-input dir-ltr"
@@ -593,7 +644,7 @@ function LoginContent() {
 
                 <div className="login-input-group">
                   <div className="otp-phone-header">
-                    <label>رمز عبور:</label>
+                    <label>{isFa ? "رمز عبور:" : "Password:"}</label>
                     <button
                       type="button"
                       className="edit-phone-btn"
@@ -602,11 +653,13 @@ function LoginContent() {
                         switchMode("forgot");
                       }}
                     >
-                      فراموشی رمز عبور؟
+                      {isFa ? "فراموشی رمز عبور؟" : "Forgot Password?"}
                     </button>
                   </div>
                   <div className="input-with-icon">
-                    <span className="input-icon">🔒</span>
+                    <span className="input-icon">
+                      <Lock size="18" color="#94a3b8" variant="Bulk" />
+                    </span>
                     <input
                       type="password"
                       placeholder="••••••"
@@ -618,26 +671,32 @@ function LoginContent() {
                 </div>
 
                 <button type="submit" className="login-submit-btn" disabled={isLoading}>
-                  {isLoading ? "در حال بررسی..." : "ورود با گذرواژه"}
+                  {isLoading
+                    ? isFa
+                      ? "در حال بررسی..."
+                      : "Verifying..."
+                    : isFa
+                    ? "ورود با گذرواژه"
+                    : "Sign In with Password"}
                 </button>
               </form>
             )}
 
             {/* Mode Switcher: Go to Register */}
             <div className="auth-footer-prompt">
-              <span>کاربر جدید هستید؟</span>
+              <span>{isFa ? "کاربر جدید هستید؟" : "New to ChatAiBase?"}</span>
               <button
                 type="button"
                 className="auth-link-button"
                 onClick={() => switchMode("register")}
               >
-                ثبت‌نام و ایجاد حساب کاربری
+                {isFa ? "ثبت‌نام و ایجاد حساب کاربری" : "Create an Account"}
               </button>
             </div>
 
             {/* Divider */}
             <div className="login-divider">
-              <span>یا ورود سریع آزمایشی</span>
+              <span>{isFa ? "یا ورود سریع آزمایشی" : "Or Quick Demo Sign In"}</span>
             </div>
 
             {/* Quick Demo Logins */}
@@ -650,10 +709,16 @@ function LoginContent() {
                   router.push("/admin");
                 }}
               >
-                <span className="btn-icon">👑</span>
+                <span className="btn-icon">
+                  <Crown size="22" color="#f59e0b" variant="Bulk" />
+                </span>
                 <div className="btn-text-wrap">
-                  <span className="btn-main">ورود سریع به عنوان مدیر کل</span>
-                  <span className="btn-sub">دسترسی به پنل ادمین و تنظیمات</span>
+                  <span className="btn-main">
+                    {isFa ? "ورود سریع به عنوان مدیر کل" : "Quick Sign In as Super Admin"}
+                  </span>
+                  <span className="btn-sub">
+                    {isFa ? "دسترسی به پنل ادمین و تنظیمات" : "Access Admin Panel & LLM Settings"}
+                  </span>
                 </div>
               </button>
 
@@ -665,10 +730,16 @@ function LoginContent() {
                   router.push(redirectPath);
                 }}
               >
-                <span className="btn-icon">👤</span>
+                <span className="btn-icon">
+                  <User size="22" color="#818cf8" variant="Bulk" />
+                </span>
                 <div className="btn-text-wrap">
-                  <span className="btn-main">ورود سریع به عنوان کاربر عادی</span>
-                  <span className="btn-sub">پلن حرفه‌ای Pro با ۳۰۰K توکن</span>
+                  <span className="btn-main">
+                    {isFa ? "ورود سریع به عنوان کاربر عادی" : "Quick Sign In as Demo User"}
+                  </span>
+                  <span className="btn-sub">
+                    {isFa ? "پلن حرفه‌ای Pro با ۳۰۰K توکن" : "Pro Plan with 300K Tokens"}
+                  </span>
                 </div>
               </button>
             </div>
@@ -681,12 +752,14 @@ function LoginContent() {
         {mode === "register" && (
           <form onSubmit={handleRegisterSubmit} className="login-form">
             <div className="login-input-group">
-              <label>نام و نام خانوادگی:</label>
+              <label>{isFa ? "نام و نام خانوادگی:" : "Full Name:"}</label>
               <div className="input-with-icon">
-                <span className="input-icon">👤</span>
+                <span className="input-icon">
+                  <User size="18" color="#94a3b8" variant="Bulk" />
+                </span>
                 <input
                   type="text"
-                  placeholder="مثلاً: سارا نوری"
+                  placeholder={isFa ? "مثلاً: سارا نوری" : "e.g. Sara Nouri"}
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className="login-input"
@@ -697,7 +770,7 @@ function LoginContent() {
 
             <div className="login-row-2col">
               <div className="login-input-group">
-                <label>شماره تلفن همراه:</label>
+                <label>{isFa ? "شماره تلفن همراه:" : "Mobile Number:"}</label>
                 <input
                   type="tel"
                   placeholder="0912..."
@@ -707,7 +780,7 @@ function LoginContent() {
                 />
               </div>
               <div className="login-input-group">
-                <label>ایمیل (اختیاری):</label>
+                <label>{isFa ? "ایمیل (اختیاری):" : "Email (Optional):"}</label>
                 <input
                   type="email"
                   placeholder="user@example.com"
@@ -720,7 +793,7 @@ function LoginContent() {
 
             <div className="login-row-2col">
               <div className="login-input-group">
-                <label>رمز عبور (حداقل ۶ کاراکتر):</label>
+                <label>{isFa ? "رمز عبور (حداقل ۶ کاراکتر):" : "Password (min 6 chars):"}</label>
                 <input
                   type="password"
                   placeholder="••••••••"
@@ -730,7 +803,7 @@ function LoginContent() {
                 />
               </div>
               <div className="login-input-group">
-                <label>تکرار رمز عبور:</label>
+                <label>{isFa ? "تکرار رمز عبور:" : "Confirm Password:"}</label>
                 <input
                   type="password"
                   placeholder="••••••••"
@@ -748,22 +821,32 @@ function LoginContent() {
                   checked={regTermsAccepted}
                   onChange={(e) => setRegTermsAccepted(e.target.checked)}
                 />
-                <span>شرایط و قوانین استفاده از سامانه هوش مصنوعی را می‌پذیرم.</span>
+                <span>
+                  {isFa
+                    ? "شرایط و قوانین استفاده از سامانه هوش مصنوعی را می‌پذیرم."
+                    : "I accept the Terms of Service & Privacy Policy."}
+                </span>
               </label>
             </div>
 
             <button type="submit" className="login-submit-btn" disabled={isLoading}>
-              {isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب کاربری و ورود"}
+              {isLoading
+                ? isFa
+                  ? "در حال ثبت‌نام..."
+                  : "Registering..."
+                : isFa
+                ? "ایجاد حساب کاربری و ورود"
+                : "Create Account & Sign In"}
             </button>
 
             <div className="auth-footer-prompt">
-              <span>قبلاً ثبت‌نام کرده‌اید؟</span>
+              <span>{isFa ? "قبلاً ثبت‌نام کرده‌اید؟" : "Already registered?"}</span>
               <button
                 type="button"
                 className="auth-link-button"
                 onClick={() => switchMode("login")}
               >
-                ورود به حساب کاربری
+                {isFa ? "ورود به حساب کاربری" : "Sign In to Account"}
               </button>
             </div>
           </form>
@@ -777,12 +860,14 @@ function LoginContent() {
             {forgotStep === "request" ? (
               <form onSubmit={handleForgotRequest} className="login-form">
                 <div className="login-input-group">
-                  <label>شماره تلفن همراه یا ایمیل ثبت‌شده:</label>
+                  <label>{isFa ? "شماره تلفن همراه یا ایمیل ثبت‌شده:" : "Registered Phone or Email:"}</label>
                   <div className="input-with-icon">
-                    <span className="input-icon">🔑</span>
+                    <span className="input-icon">
+                      <Key size="18" color="#94a3b8" variant="Bulk" />
+                    </span>
                     <input
                       type="text"
-                      placeholder="09123456789 یا email@domain.com"
+                      placeholder={isFa ? "09123456789 یا email@domain.com" : "09123456789 or email@domain.com"}
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       className="login-input dir-ltr"
@@ -790,12 +875,20 @@ function LoginContent() {
                     />
                   </div>
                   <small className="input-tip">
-                    کد یکبار مصرف ۵ رقمی بازیابی رمز به این آدرس ارسال خواهد شد.
+                    {isFa
+                      ? "کد یکبار مصرف ۵ رقمی بازیابی رمز به این آدرس ارسال خواهد شد."
+                      : "A 5-digit verification code will be sent to this destination."}
                   </small>
                 </div>
 
                 <button type="submit" className="login-submit-btn" disabled={isLoading}>
-                  {isLoading ? "در حال ارسال کد..." : "ارسال کد بازیابی ۵ رقمی"}
+                  {isLoading
+                    ? isFa
+                      ? "در حال ارسال کد..."
+                      : "Sending code..."
+                    : isFa
+                    ? "ارسال کد بازیابی ۵ رقمی"
+                    : "Send 5-Digit Recovery Code"}
                 </button>
 
                 <div className="auth-footer-prompt">
@@ -804,7 +897,7 @@ function LoginContent() {
                     className="auth-link-button"
                     onClick={() => switchMode("login")}
                   >
-                    ← بازگشت به صفحه ورود
+                    {isFa ? "← بازگشت به صفحه ورود" : "← Back to Sign In"}
                   </button>
                 </div>
               </form>
@@ -812,13 +905,17 @@ function LoginContent() {
               <form onSubmit={handleForgotReset} className="login-form">
                 <div className="login-input-group">
                   <div className="otp-phone-header">
-                    <span>کد بازیابی ۵ رقمی برای: {forgotIdentifier}</span>
+                    <span>
+                      {isFa
+                        ? `کد بازیابی ۵ رقمی برای: ${forgotIdentifier}`
+                        : `5-digit recovery code for: ${forgotIdentifier}`}
+                    </span>
                     <button
                       type="button"
                       className="edit-phone-btn"
                       onClick={() => setForgotStep("request")}
                     >
-                      ویرایش
+                      {isFa ? "ویرایش" : "Edit"}
                     </button>
                   </div>
                   <div className="otp-boxes-wrapper" dir="ltr" onPaste={handleForgotPasteOtp}>
@@ -837,17 +934,17 @@ function LoginContent() {
                         onKeyDown={(e) => handleForgotDigitKeyDown(idx, e)}
                         onFocus={(e) => e.target.select()}
                         className={`otp-digit-box ${digit ? "filled" : ""}`}
-                        aria-label={`کد بازیابی رقم ${idx + 1}`}
+                        aria-label={`Recovery Digit ${idx + 1}`}
                       />
                     ))}
                   </div>
                 </div>
 
                 <div className="login-input-group">
-                  <label>رمز عبور جدید:</label>
+                  <label>{isFa ? "رمز عبور جدید:" : "New Password:"}</label>
                   <input
                     type="password"
-                    placeholder="رمز عبور جدید (حداقل ۶ کاراکتر)"
+                    placeholder={isFa ? "رمز عبور جدید (حداقل ۶ کاراکتر)" : "New password (min 6 chars)"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="login-input dir-ltr"
@@ -855,10 +952,10 @@ function LoginContent() {
                 </div>
 
                 <div className="login-input-group">
-                  <label>تکرار رمز عبور جدید:</label>
+                  <label>{isFa ? "تکرار رمز عبور جدید:" : "Confirm New Password:"}</label>
                   <input
                     type="password"
-                    placeholder="تکرار رمز عبور جدید"
+                    placeholder={isFa ? "تکرار رمز عبور جدید" : "Repeat new password"}
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
                     className="login-input dir-ltr"
@@ -866,7 +963,13 @@ function LoginContent() {
                 </div>
 
                 <button type="submit" className="login-submit-btn" disabled={isLoading}>
-                  {isLoading ? "در حال تغییر رمز..." : "ثبت رمز جدید و ورود"}
+                  {isLoading
+                    ? isFa
+                      ? "در حال تغییر رمز..."
+                      : "Saving..."
+                    : isFa
+                    ? "ثبت رمز جدید و ورود"
+                    : "Save Password & Sign In"}
                 </button>
 
                 <div className="auth-footer-prompt">
@@ -875,7 +978,7 @@ function LoginContent() {
                     className="auth-link-button"
                     onClick={() => switchMode("login")}
                   >
-                    انصراف و بازگشت به ورود
+                    {isFa ? "انصراف و بازگشت به ورود" : "Cancel & Return to Sign In"}
                   </button>
                 </div>
               </form>
@@ -886,7 +989,7 @@ function LoginContent() {
         {/* Footer Links */}
         <div className="login-card-footer">
           <Link href={redirectPath} className="back-link">
-            ادامه به عنوان مهمان بدون ورود ←
+            {isFa ? "ادامه به عنوان مهمان بدون ورود ←" : "Continue as guest without sign-in →"}
           </Link>
         </div>
       </div>

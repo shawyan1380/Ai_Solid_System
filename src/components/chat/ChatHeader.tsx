@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useChatStore } from "@/features/chat/chatStore";
 import { useModelsStore } from "@/features/models/modelsStore";
 import { useAuthStore } from "@/features/auth/authStore";
+import { useNotificationStore } from "@/features/notifications/notificationStore";
+import { NotificationDropdown } from "@/components/chat/NotificationDropdown";
 import { AppSelect } from "@/components/common/Select";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import Link from "next/link";
@@ -18,6 +20,23 @@ import {
   Trash,
 } from "iconsax-react";
 
+const getLocalizedModelTag = (m: { id: string; tag: string }, isFa: boolean) => {
+  if (isFa) return m.tag;
+  if (m.id === "sina-ai") return "Senior Coder";
+  if (m.id === "dorna-3") return "General & Engineering";
+  if (m.id === "ava-ai") return "Fast Daily Assistant";
+  if (m.id === "maral-7b") return "Creative Persian LLM";
+  return m.tag;
+};
+
+const getLocalizedModelProvider = (m: { id: string; provider: string }, isFa: boolean) => {
+  if (isFa) return m.provider;
+  if (m.id === "sina-ai") return "Specialized Coding Engine";
+  if (m.id === "dorna-3") return "AI Cloud Computing Base";
+  if (m.id === "ava-ai") return "TensorRT-LLM Lightweight Node";
+  if (m.id === "maral-7b") return "Mistral 7B Fine-Tuned Engine";
+  return m.provider;
+};
 
 export function ChatHeader() {
   const { t, i18n } = useTranslation();
@@ -35,7 +54,44 @@ export function ChatHeader() {
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showModelDropdown, setShowModelDropdown] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(true);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const notifications = useNotificationStore((state) => state.notifications);
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const notifWrapperRef = useRef<HTMLDivElement>(null);
+  const modelDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        notifWrapperRef.current &&
+        !notifWrapperRef.current.contains(e.target as Node)
+      ) {
+        setShowNotifications(false);
+      }
+      if (
+        modelDropdownRef.current &&
+        !modelDropdownRef.current.contains(e.target as Node)
+      ) {
+        setShowModelDropdown(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowNotifications(false);
+        setShowModelDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -92,12 +148,15 @@ export function ChatHeader() {
 
       <div className="header-right-col">
         {/* Model Selector Pill */}
-        <div className="dribbble-model-pill-wrap">
+        <div className="dribbble-model-pill-wrap" ref={modelDropdownRef}>
           <button
             type="button"
             className="dribbble-model-pill"
-            onClick={() => setShowModelDropdown(!showModelDropdown)}
-            title="انتخاب مدل هوش مصنوعی"
+            onClick={() => {
+              setShowModelDropdown(!showModelDropdown);
+              setShowNotifications(false);
+            }}
+            title={isFa ? "انتخاب مدل هوش مصنوعی" : "Select AI Model"}
           >
             <span className="model-pill-text">
               {activeModel ? activeModel.toUpperCase() : "GPT MODEL 03"}
@@ -126,9 +185,9 @@ export function ChatHeader() {
                 >
                   <div className="model-option-info">
                     <span className="model-option-name">{m.name}</span>
-                    <span className="model-option-desc">{m.provider}</span>
+                    <span className="model-option-desc">{getLocalizedModelProvider(m, isFa)}</span>
                   </div>
-                  <span className="model-option-tag">{m.tag}</span>
+                  <span className="model-option-tag">{getLocalizedModelTag(m, isFa)}</span>
                 </button>
               ))}
             </div>
@@ -136,23 +195,34 @@ export function ChatHeader() {
         </div>
 
         {/* Plan Badge Pill (Free Plan / Pro) */}
-        <Link href="/admin" className="dribbble-plan-pill" title="مشاهده پلن و ارتقا">
-          <span>{user?.plan ? `پلن ${user.plan}` : isFa ? "پلن رایگان" : "Free Plan"}</span>
+        <Link href="/admin" className="dribbble-plan-pill" title={isFa ? "مشاهده پلن و ارتقا" : "View Plans & Upgrade"}>
+          <span>{user?.plan ? (isFa ? `پلن ${user.plan}` : `Plan: ${user.plan}`) : isFa ? "پلن رایگان" : "Free Plan"}</span>
         </Link>
 
-        {/* Notification Bell */}
-        <button
-          type="button"
-          className="dribbble-icon-circle-btn"
-          title="اعلان‌ها و رویدادهای سیستم"
-          onClick={() => {
-            setHasNotifications(false);
-            showToast(isFa ? "تمامی اعلان‌ها خوانده شدند" : "Notifications cleared");
-          }}
-        >
-          <Notification size="17" color="currentColor" variant="Linear" />
-          {hasNotifications && <span className="notification-badge-dot"></span>}
-        </button>
+        {/* Notification Bell with Dropdown Panel */}
+        <div className="notification-bell-wrapper" ref={notifWrapperRef}>
+          <button
+            type="button"
+            className={`dribbble-icon-circle-btn ${showNotifications ? "active" : ""}`}
+            title={isFa ? "اعلان‌ها و رویدادهای سیستم" : "System Notifications"}
+            onClick={() => {
+              setShowNotifications(!showNotifications);
+              setShowModelDropdown(false);
+            }}
+            aria-expanded={showNotifications}
+          >
+            <Notification size="17" color="currentColor" variant={showNotifications ? "Bold" : "Linear"} />
+            {unreadCount > 0 && (
+              <span className="notification-badge-count">
+                {unreadCount > 9 ? "+9" : unreadCount}
+              </span>
+            )}
+          </button>
+
+          {showNotifications && (
+            <NotificationDropdown onClose={() => setShowNotifications(false)} />
+          )}
+        </div>
 
         {/* Language Switcher */}
         <LanguageSwitcher />

@@ -6,6 +6,17 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/authStore";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import {
+  Messages1,
+  Setting2,
+  LoginCurve,
+  User,
+  Lock,
+  Code,
+  Cpu,
+  Book1,
+  Flash,
+} from "iconsax-react";
 
 export default function HomePage() {
   const router = useRouter();
@@ -51,7 +62,9 @@ export default function HomePage() {
               />
             </div>
             <div className="home-brand-meta">
-              <span className="home-brand-title">هوش مصنوعی پارسی</span>
+              <span className="home-brand-title">
+                {isFa ? "هوش مصنوعی پارسی" : "Persian AI"}
+              </span>
               <span className="home-brand-subtitle">ChatAiBase</span>
             </div>
           </Link>
@@ -61,20 +74,22 @@ export default function HomePage() {
 
             {mounted && isAuthenticated ? (
               <div className="home-user-pill">
-                <span className="user-avatar-icon">👤</span>
-                <span className="user-name-text">{user?.name || "کاربر گرامی"}</span>
+                <span className="user-avatar-icon">
+                  <User size="16" variant="Bulk" />
+                </span>
+                <span className="user-name-text">{user?.name || (isFa ? "کاربر گرامی" : "User")}</span>
                 <button
                   type="button"
                   onClick={logout}
                   className="home-logout-btn"
-                  title="خروج از حساب"
+                  title={isFa ? "خروج از حساب" : "Log out"}
                 >
-                  خروج
+                  {isFa ? "خروج" : "Log out"}
                 </button>
               </div>
             ) : (
               <Link href="/login?redirect=/chat" className="home-nav-login-btn">
-                ورود / ثبت‌نام
+                {isFa ? "ورود / ثبت‌نام" : "Log in / Register"}
               </Link>
             )}
           </div>
@@ -111,38 +126,35 @@ export default function HomePage() {
               onClick={handleStartChat}
               className="home-cta-primary-btn"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <Messages1 size="20" variant="Bold" />
               <span>{t("common:startChat", "ورود به گفتگوی هوشمند")}</span>
             </Link>
 
             {mounted && !isAuthenticated ? (
               <Link href="/login?redirect=/chat" className="home-cta-secondary-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                  <polyline points="10 17 15 12 10 7" />
-                  <line x1="15" y1="12" x2="3" y2="12" />
-                </svg>
-                <span>احراز هویت و لاگین (OTP / رمز)</span>
+                <LoginCurve size="18" variant="Bold" />
+                <span>{isFa ? "احراز هویت و لاگین (OTP / رمز)" : "Authentication & Login (OTP / Password)"}</span>
               </Link>
             ) : (
               <Link href="/admin" className="home-cta-secondary-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                </svg>
-                <span>پنل مدیریت سیستم (ادمین)</span>
+                <Setting2 size="18" variant="Bold" />
+                <span>{isFa ? "پنل مدیریت سیستم (ادمین)" : "Admin Dashboard"}</span>
               </Link>
             )}
           </div>
 
           <div className="home-auth-notice">
-            <span className="notice-icon">🔒</span>
+            <span className="notice-icon">
+              <Lock size="16" color="#818cf8" variant="Bulk" />
+            </span>
             <span>
               {mounted && isAuthenticated
-                ? `ورود با حساب «${user?.name}» انجام شده است. آماده گفتگو در محیط چت هستید.`
-                : "برای ورود به محیط چت، ابتدا احراز هویت سریع از طریق پیامک (OTP) یا رمز عبور انجام می‌شود."}
+                ? isFa
+                  ? `ورود با حساب «${user?.name}» انجام شده است. آماده گفتگو در محیط چت هستید.`
+                  : `Signed in as "${user?.name}". Ready for conversation in chat workspace.`
+                : isFa
+                ? "برای ورود به محیط چت، ابتدا احراز هویت سریع از طریق پیامک (OTP) یا رمز عبور انجام می‌شود."
+                : "Quick authentication via SMS (OTP) or password is required before entering chat."}
             </span>
           </div>
         </section>
@@ -155,45 +167,65 @@ export default function HomePage() {
           <div className="home-models-grid">
             <div className="home-model-card highlight-card">
               <div className="model-card-header">
-                <span className="model-card-tag tag-code">کدنویسی و فنی</span>
+                <span className="model-card-tag tag-code" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Code size="16" variant="Bulk" />
+                  <span>{isFa ? "کدنویسی و فنی" : "Coding & Technical"}</span>
+                </span>
                 <span className="model-card-badge">Codestral Engine</span>
               </div>
-              <h3 className="model-card-name">سینا (Sina AI)</h3>
+              <h3 className="model-card-name">{isFa ? "سینا (Sina AI)" : "Sina AI (Codestral)"}</h3>
               <p className="model-card-desc">
-                مهندس ارشد نرم‌افزار؛ متخصص در تولید کدهای کامل، معماری تمیز Next.js، ری‌اکت، پایتون و دیباگ هوشمند.
+                {isFa
+                  ? "مهندس ارشد نرم‌افزار؛ متخصص در تولید کدهای کامل، معماری تمیز Next.js، ری‌اکت، پایتون و دیباگ هوشمند."
+                  : "Senior software engineer; specialized in clean Next.js/React architecture, full code generation, Python & debugging."}
               </p>
             </div>
 
             <div className="home-model-card">
               <div className="model-card-header">
-                <span className="model-card-tag">مدل جامع</span>
+                <span className="model-card-tag" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Cpu size="16" variant="Bulk" />
+                  <span>{isFa ? "مدل جامع" : "General Purpose"}</span>
+                </span>
                 <span className="model-card-badge">vLLM Cluster</span>
               </div>
-              <h3 className="model-card-name">درنا ۳ (Dorna 3)</h3>
+              <h3 className="model-card-name">{isFa ? "درنا ۳ (Dorna 3)" : "Dorna 3 (General LLM)"}</h3>
               <p className="model-card-desc">
-                دستیار پیشرفته زبان فارسی برای نامه‌نگاری رسمی، پاسخ به پرسش‌های عمومی، تحلیل اداری و استدلال علمی.
+                {isFa
+                  ? "دستیار پیشرفته زبان فارسی برای نامه‌نگاری رسمی، پاسخ به پرسش‌های عمومی، تحلیل اداری و استدلال علمی."
+                  : "Advanced general assistant for formal correspondence, public queries, administrative analysis & reasoning."}
               </p>
             </div>
 
             <div className="home-model-card">
               <div className="model-card-header">
-                <span className="model-card-tag">ادبی و زبانی</span>
-                <span className="model-card-badge">فرهنگستان</span>
+                <span className="model-card-tag" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Book1 size="16" variant="Bulk" />
+                  <span>{isFa ? "ادبی و زبانی" : "Literary & Language"}</span>
+                </span>
+                <span className="model-card-badge">{isFa ? "فرهنگستان" : "Academy"}</span>
               </div>
-              <h3 className="model-card-name">مارال (Maral 7B)</h3>
+              <h3 className="model-card-name">{isFa ? "مارال (Maral 7B)" : "Maral 7B (Literary)"}</h3>
               <p className="model-card-desc">
-                متخصص در واژگان اصیل پارسی، ویراستاری دقیق ادبی، شعر معاصر و نگارش متون خلاقانه فارسی.
+                {isFa
+                  ? "متخصص در واژگان اصیل پارسی، ویراستاری دقیق ادبی، شعر معاصر و نگارش متون خلاقانه فارسی."
+                  : "Specialized in authentic Persian vocabulary, literary editing, contemporary poetry, and creative Persian texts."}
               </p>
             </div>
 
             <div className="home-model-card">
               <div className="model-card-header">
-                <span className="model-card-tag">چابک و روزمره</span>
+                <span className="model-card-tag" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Flash size="16" variant="Bulk" />
+                  <span>{isFa ? "چابک و روزمره" : "Fast & Daily"}</span>
+                </span>
                 <span className="model-card-badge">TensorRT-LLM</span>
               </div>
-              <h3 className="model-card-name">آوا (Ava AI)</h3>
+              <h3 className="model-card-name">{isFa ? "آوا (Ava AI)" : "Ava AI (Compact)"}</h3>
               <p className="model-card-desc">
-                موتور سبک و پرسرعت برای پاسخ‌دهی بلادرنگ، خلاصه‌سازی اسناد طولانی و ترجمه متون.
+                {isFa
+                  ? "موتور سبک و پرسرعت برای پاسخ‌دهی بلادرنگ، خلاصه‌سازی اسناد طولانی و ترجمه متون."
+                  : "Lightweight and fast engine for real-time answers, document summarization, and quick multi-language translations."}
               </p>
             </div>
           </div>
@@ -202,7 +234,11 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="home-footer">
-        <p>© ۱۴۰۳ سامانه هوش مصنوعی پارسی (ChatAiBase) - طراحی‌شده با Next.js و استانداردهای بومی</p>
+        <p>
+          {isFa
+            ? "© ۱۴۰۳ سامانه هوش مصنوعی پارسی (ChatAiBase) - طراحی‌شده با Next.js و استانداردهای بومی"
+            : "© 2025 ChatAiBase (Persian AI Platform) - Built with Next.js, i18n & Modern Standards"}
+        </p>
       </footer>
     </div>
   );

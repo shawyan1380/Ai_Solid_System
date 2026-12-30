@@ -223,15 +223,21 @@ export async function POST(req: Request) {
 
     // ۴. در صورتی که مدل‌های بیرونی پاسخ ندادند اما نتایج وب RAG بازیابی شده باشند:
     // پاسخ را مستقیماً از داده‌های وب استخراج و ترکیب می‌کنیم تا کاربر هرگز بدون پاسخ نماند
+    const isPersian = /[\u0600-\u06FF]/.test(prompt);
+
     if (!reply && webSources.length > 0) {
       const itemsList = webSources
         .map(
           (s, idx) =>
-            `${idx + 1}. **${s.title}**\n   - 🌐 منبع: *${s.source}* ${s.date ? `(${s.date})` : ""}\n   - 📄 خلاصه: ${s.snippet}`
+            isPersian
+              ? `${idx + 1}. **${s.title}**\n   - 🌐 منبع: *${s.source}* ${s.date ? `(${s.date})` : ""}\n   - 📄 خلاصه: ${s.snippet}`
+              : `${idx + 1}. **${s.title}**\n   - 🌐 Source: *${s.source}* ${s.date ? `(${s.date})` : ""}\n   - 📄 Summary: ${s.snippet}`
         )
         .join("\n\n");
 
-      reply = `بر اساس تازه‌ترین نتایج بازیابی‌شده از وب برای جستجوی شما («${prompt}»):\n\n${itemsList}\n\n> 💡 *پاسخ فوق با بهره‌گیری از ماژول وب‌گردی زنده (RAG) به طور مستقیم از منابع اینترنتی استخراج و تنظیم گردیده است.*`;
+      reply = isPersian
+        ? `بر اساس تازه‌ترین نتایج بازیابی‌شده از وب برای جستجوی شما («${prompt}»):\n\n${itemsList}\n\n> 💡 *پاسخ فوق با بهره‌گیری از ماژول وب‌گردی زنده (RAG) به طور مستقیم از منابع اینترنتی استخراج و تنظیم گردیده است.*`
+        : `Based on the latest web results retrieved for your query ("${prompt}"):\n\n${itemsList}\n\n> 💡 *This response was synthesized directly from live internet sources via Web RAG.*`;
       providerUsed = "Live Web RAG Direct Synthesis";
     }
 
@@ -253,7 +259,9 @@ export async function POST(req: Request) {
 
     // ۵. پاسخ هوشمند در صورت قطعی کامل ارتباط خارجی
     return NextResponse.json({
-      reply: `درود! در حال حاضر ارتباط اینترنتی سرور با ارائه‌دهنده با تاخیر مواجه شد. در ادامه پاسخ پرسش شما «${prompt}» به طور خودکار بررسی و آماده است. لطفاً چند ثانیه دیگر نیز مجدداً پیام دهید.`,
+      reply: isPersian
+        ? `درود! در حال حاضر ارتباط اینترنتی سرور با ارائه‌دهنده با تاخیر مواجه شد. در ادامه پاسخ پرسش شما «${prompt}» به طور خودکار بررسی و آماده است. لطفاً چند ثانیه دیگر نیز مجدداً پیام دهید.`
+        : `Hello! Connection to the inference provider timed out. Your request ("${prompt}") was received. Please retry in a few moments.`,
       model,
       provider: "Offline Fallback Engine",
       latencyMs,

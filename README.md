@@ -186,3 +186,6 @@ NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_api_key_here
 ساخته شده با ❤️ و افتخار برای تجربه برتر تعامل با هوش مصنوعی.
 
 </div>
+# Ai_Solid_System
+#   A i _ S o l i d _ S y s t e m  
+ 

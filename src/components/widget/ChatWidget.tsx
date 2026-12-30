@@ -3,7 +3,20 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { generateSmartAiReply } from "@/features/chat/aiResponseGenerator";
+import {
+  Messages1,
+  Cpu,
+  Code,
+  Maximize4,
+  Minus,
+  CloseCircle,
+  Card,
+  ReceiptItem,
+  Send2,
+  TickCircle,
+} from "iconsax-react";
 
 interface WidgetMessage {
   id: string;
@@ -14,6 +27,9 @@ interface WidgetMessage {
 
 export function ChatWidget() {
   const pathname = usePathname();
+  const { t, i18n } = useTranslation();
+  const isFa = (i18n.language || "fa").startsWith("fa");
+
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [showEmbedCode, setShowEmbedCode] = useState(false);
@@ -23,14 +39,20 @@ export function ChatWidget() {
   const [isTyping, setIsTyping] = useState(false);
   const [unreadCount, setUnreadCount] = useState(1);
 
-  const [messages, setMessages] = useState<WidgetMessage[]>([
-    {
-      id: "w-msg-1",
-      role: "assistant",
-      text: "سلام! 👋 من دستیار هوشمند ایرانی هستم. چطور می‌توانم در مورد خدمات، پرداخت آنلاین یا مدل‌های هوش مصنوعی کمکتان کنم؟",
-      time: "هم‌اکنون",
-    },
-  ]);
+  const [messages, setMessages] = useState<WidgetMessage[]>([]);
+
+  useEffect(() => {
+    setMessages([
+      {
+        id: "w-msg-1",
+        role: "assistant",
+        text: isFa
+          ? "سلام! 👋 من دستیار هوشمند ایرانی هستم. چطور می‌توانم در مورد خدمات، پرداخت آنلاین یا مدل‌های هوش مصنوعی کمکتان کنم؟"
+          : "Hello! 👋 I am your AI assistant. How can I help you with models, queries, or plans today?",
+        time: isFa ? "هم‌اکنون" : "Just now",
+      },
+    ]);
+  }, [isFa]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -116,22 +138,20 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="chat-widget-root" dir="rtl">
+    <div className="chat-widget-root" dir={isFa ? "rtl" : "ltr"}>
       {/* 1. Floating Launcher Bubble Button */}
       {!isOpen && (
         <button
           type="button"
           className="widget-launcher-btn"
           onClick={() => setIsOpen(true)}
-          aria-label="باز کردن ویجت پشتیبانی هوش مصنوعی"
+          aria-label={isFa ? "باز کردن ویجت پشتیبانی هوش مصنوعی" : "Open AI Support Widget"}
         >
           <div className="launcher-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <Messages1 size="26" color="#ffffff" variant="Bold" />
             {unreadCount > 0 && <span className="launcher-badge">{unreadCount}</span>}
           </div>
-          <span className="launcher-label">گفتگوی آنلاین با AI</span>
+          <span className="launcher-label">{isFa ? "گفتگوی آنلاین با AI" : "AI Support Chat"}</span>
         </button>
       )}
 
@@ -142,12 +162,12 @@ export function ChatWidget() {
           <div className="widget-header">
             <div className="widget-header-brand">
               <div className="widget-avatar">
-                <span>🤖</span>
+                <Cpu size="20" color="#818cf8" variant="Bold" />
                 <span className="widget-online-dot"></span>
               </div>
               <div className="widget-brand-titles">
-                <span className="widget-title">پشتیبان هوشمند پارسی</span>
-                <span className="widget-status">آنلاین | مدل درنا ۳</span>
+                <span className="widget-title">{isFa ? "پشتیبان هوشمند پارسی" : "AI Assistant Support"}</span>
+                <span className="widget-status">{isFa ? "آنلاین | مدل درنا ۳" : "Online | Dorna 3"}</span>
               </div>
             </div>
 
@@ -156,48 +176,35 @@ export function ChatWidget() {
                 type="button"
                 className="widget-tool-btn"
                 onClick={() => setShowEmbedCode(!showEmbedCode)}
-                title="دریافت کد اسکریپت ویجت برای وب‌سایت شما"
+                title={isFa ? "دریافت کد اسکریپت ویجت برای وب‌سایت شما" : "Get widget embed script"}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
-                </svg>
+                <Code size="16" variant="Linear" />
               </button>
 
               <Link
                 href="/chat"
                 className="widget-tool-btn"
-                title="رفتن به صفحه کامل چت‌بات"
+                title={isFa ? "رفتن به صفحه کامل چت‌بات" : "Open full chat application"}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
+                <Maximize4 size="16" variant="Linear" />
               </Link>
 
               <button
                 type="button"
                 className="widget-tool-btn"
                 onClick={() => setIsMinimized(!isMinimized)}
-                title={isMinimized ? "بزرگ‌نمایی" : "کوچک‌کردن"}
+                title={isMinimized ? (isFa ? "بزرگ‌نمایی" : "Expand") : (isFa ? "کوچک‌کردن" : "Minimize")}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
+                <Minus size="16" variant="Linear" />
               </button>
 
               <button
                 type="button"
                 className="widget-tool-btn close-btn"
                 onClick={() => setIsOpen(false)}
-                title="بستن پنجره"
+                title={isFa ? "بستن پنجره" : "Close window"}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="18" x2="18" y2="18" />
-                </svg>
+                <CloseCircle size="18" variant="Linear" />
               </button>
             </div>
           </div>
@@ -206,17 +213,17 @@ export function ChatWidget() {
           {showEmbedCode && (
             <div className="widget-embed-box">
               <div className="embed-box-header">
-                <span>کد اسکریپت ویجت برای وب‌سایت شما:</span>
+                <span>{isFa ? "کد اسکریپت ویجت برای وب‌سایت شما:" : "Widget embed code for your site:"}</span>
                 <button
                   type="button"
                   className="embed-close-btn"
                   onClick={() => setShowEmbedCode(false)}
                 >
-                  ✕
+                  <CloseCircle size="16" variant="Linear" />
                 </button>
               </div>
               <pre className="embed-code-block font-mono-dir">
-{`<!-- قرار دادن در انتهای تگ body سایت -->
+{`<!-- Iranian AI Chatbot Widget -->
 <script src="https://cdn.chatai.ir/widget/v2/embed.js" data-model="dorna-3" async></script>`}
               </pre>
               <button
@@ -224,7 +231,7 @@ export function ChatWidget() {
                 className="embed-copy-btn"
                 onClick={handleCopyEmbed}
               >
-                {copied ? "کد کپی شد! ✓" : "کپی اسکریپت ویجت"}
+                {copied ? (isFa ? "کد کپی شد! ✓" : "Copied! ✓") : (isFa ? "کپی اسکریپت ویجت" : "Copy Widget Script")}
               </button>
             </div>
           )}
@@ -269,23 +276,26 @@ export function ChatWidget() {
                 <button
                   type="button"
                   className="quick-chip"
-                  onClick={() => handleSend("نحوه اتصال به درگاه پرداخت زرین‌پال چطوره؟")}
+                  onClick={() => handleSend(isFa ? "نحوه اتصال به درگاه پرداخت زرین‌پال چطوره؟" : "How does ZarinPal gateway integration work?")}
                 >
-                  درگاه پرداخت 💳
+                  <Card size="14" variant="Bulk" />
+                  <span>{isFa ? "درگاه پرداخت" : "Payment Gateway"}</span>
                 </button>
                 <button
                   type="button"
                   className="quick-chip"
-                  onClick={() => handleSend("مدل درنا چه تفاوتی با بقیه داره؟")}
+                  onClick={() => handleSend(isFa ? "مدل درنا چه تفاوتی با بقیه داره؟" : "What is special about the Dorna 3 model?")}
                 >
-                  مدل درنا 🤖
+                  <Cpu size="14" variant="Bulk" />
+                  <span>{isFa ? "مدل درنا" : "Dorna 3 Model"}</span>
                 </button>
                 <button
                   type="button"
                   className="quick-chip"
-                  onClick={() => handleSend("تعرفه پلن‌های اشتراک چقدره؟")}
+                  onClick={() => handleSend(isFa ? "تعرفه پلن‌های اشتراک چقدره؟" : "What are the subscription plans & prices?")}
                 >
-                  تعرفه پلن‌ها 📋
+                  <ReceiptItem size="14" variant="Bulk" />
+                  <span>{isFa ? "تعرفه پلن‌ها" : "Subscription Plans"}</span>
                 </button>
               </div>
 
@@ -299,7 +309,7 @@ export function ChatWidget() {
               >
                 <input
                   type="text"
-                  placeholder="پیام خود را بنویسید..."
+                  placeholder={isFa ? "پیام خود را بنویسید..." : "Type your message..."}
                   value={inputVal}
                   onChange={(e) => setInputVal(e.target.value)}
                   className="widget-input-field"
@@ -308,12 +318,9 @@ export function ChatWidget() {
                   type="submit"
                   className="widget-send-btn"
                   disabled={!inputVal.trim() || isTyping}
-                  aria-label="ارسال پیام"
+                  aria-label={isFa ? "ارسال پیام" : "Send message"}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="22" y1="2" x2="11" y2="13" />
-                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                  </svg>
+                  <Send2 size="18" color="#ffffff" variant="Bold" />
                 </button>
               </form>
             </>
